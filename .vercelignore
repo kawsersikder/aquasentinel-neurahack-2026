@@ -1,0 +1,16 @@
+.venv
+.pytest_cache
+**/__pycache__
+*.pyc
+.DS_Store
+.env
+*.log
+data/aquasentinel.db*
+*.db.replay*
+tests
+docs
+scripts
+.github
+Dockerfile
+docker-compose.yml
+prometheus.yml

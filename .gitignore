@@ -10,3 +10,4 @@ data/aquasentinel.db-*
 
 *.db.replay
 *.db.replay-*
+.vercel
