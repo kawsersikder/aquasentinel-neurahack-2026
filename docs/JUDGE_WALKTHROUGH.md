@@ -1,86 +1,57 @@
-# AquaSentinel — Live Judge Walkthrough (`v3.1`)
+# AquaSentinel (`v3.1`) — Solo 5-Minute Machine Learning Cheat Sheet
 
-> **CPU-Only Hybrid Physics + ML Water-Loss Command Platform (`NSUCEC NeuraHack 2026 Final`)**  
-> Built for honest generalization on unseen DMAs, noisy telemetry, multilingual Bangla/Banglish/English reports, cross-modal conflict detection, and human-in-the-loop dispatch governance.
+## 1. Architecture (Left to Right, 45 Seconds)
 
----
+```mermaid
+flowchart LR
+    A["1. Ingest and Guardrails (4 data sources, schema check, personal info redacted)"] --> B["2. Four Decoupled Intelligence Roles (Flow, Hydraulic, Multilingual Text, Dispatch)"]
+    B --> C["3. Cross-Modal Fusion and Safety Gates (Dirichlet fusion, Conflict-split Conformal, Gates 1 to 6)"]
+    C --> D["4. FastAPI Backend and Operations (Isolated Replay Database, Audit Chain, 4 Fault Fallbacks)"]
+```
 
-## 1. Executive Scorecard (Verified `scripts/eval_validation.py` + `pytest`)
+1. **Ingest and Guardrails:** Validates all 4 data sources (`6/6` corrupted rows rejected), redacts personal phone/email/ID info (`[REDACTED_PHONE]`), isolates the evaluation label column (`ground_truth_tag`) from inference (checked by automated code scan), and generates 28-day baselines.
+2. **Four Decoupled CPU-Only Intelligence Roles** *(removing any single role changes zone rankings in ablation)*:
+   - **Role 1 (Water Flow and Non-Revenue Water):** Water mass-balance physics solver (`leak loss <= Inflow - Metered`) plus a zero-parameter statistical test comparing billing spikes versus heat surges, feeding an 8-fold Leave-One-Zone-Out ensemble (`Histogram Gradient Boosting + Extra Trees + Logistic Regression`).
+   - **Role 2 (Hydraulic and Asset Risk):** Strictly masks offline or unmonitored pressure sensors before scoring and enforces **100% single-feature monotonicity** (`Monotone Logistic Regression + Monotone Histogram Gradient Boosting`), so worse pressure drops can never lower risk.
+   - **Role 3 (Multilingual Citizen Complaints):** Strips neighborhood names from classifier input (zero location memorization), applies clause-level negation scoping (`"পানি নেই না"`), uses 7 script-agnostic water/pressure binding features, classifies with 3 text models (`Logistic Regression + calibrated Linear Support Vector Classifier + Complement Naive Bayes`), and deduplicates/geocodes bursts.
+   - **Role 4 (Priority Ranking and Crew Dispatch):** Ranks zones via hybrid multi-criteria scoring (`70%` utility weights + `30%` data-driven CRITIC weights), 2,000-draw rank-stability bootstrap, Value of Verification analysis, and optimal crew scheduling with the HiGHS Mixed-Integer Linear Programming solver.
+3. **Fusion and Safety Gates:** Separates **Priority (impact)** from **Confidence (certainty)** using Dirichlet Dempster-Shafer fusion, routes high directional conflict (`C_dir > 0.20`) into a dedicated `"conflict"` **Randomized Conformal (RAPS)** stratum, and enforces Governance Gates 1–6 plus the `0.59` stale-feed confidence cap.
+4. **Serving and Resilience:** Single-flight cached FastAPI server + **isolated Replay database** + **SHA-256 hash-chained work-order audit log** + 4 live fault fallback switches.
 
-| Benchmark | Observed Result | What It Proves |
-|---|---|---|
-| **Role 1 — Unseen-DMA (`8` new DMAs, `1.25x` noise)** | **`97.17%`** Acc · **ECE `0.0045`** | Generalizes to brand-new DMAs *without* memorizing DMA scale |
-| **Role 1 — Clean (`1.0x`) / Shifted (`1.5x`)** | **`96.92%`** (`ECE 0.0070`) / **`96.33%`** (`ECE 0.0112`) | Only `0.59 pp` drop under `1.5x` sensor noise shift |
-| **24 Synthetic Organizer Records** | **`23 / 24` (`95.83%`)** · **`0` non-ramp errors** | **`24/24`** mass-balance conserved · **`24/24`** `G5_residual` passes |
-| **Role 2 — Hydraulic & Asset Risk (`n = 1,000`)** | ROC-AUC **`0.8654` -> `0.8610`** (`1.5x`) | **`1,716 / 1,716` (`100%`)** strict 1D coordinate-wise monotonicity |
-| **Role 3 — Paraphrase-Clustered 5-Fold CV (`124` clusters)** | Macro-F1 **`0.9004`** · ROC-AUC **`0.9774`** | `no_water` F1 **`0.8158`** · LOSO script AUC **`0.975–0.988`** · Canary **`0.4866`** |
-| **Conformal Uncertainty (RAPS Conflict-Split)** | **`0%` empty sets** · Monotone **`1.59 -> 1.10 -> 1.05 -> 1.02`** | Widens under conflict (**`1.650`**); tightens when feeds agree |
-| **Automated Test & Resilience Proof** | **`18 / 18` pytest PASSED** · **`0%` load-test errors** | Zero `ground_truth_tag` leakage (AST + runtime SQLite verified) |
-
----
-
-## 2. Engineering Audits: What Went Wrong -> Root Cause -> Fix -> Proof
-
-### Story 1 — Billing vs. Heat-Surge Confusion & A Hidden Physics Bug (`Role 1`)
-- **What went wrong:** On unseen DMAs (`1.25x` noise), unflagged `billing_batch_artifact` days collided with `heat_demand_surge` (`93.25%` unseen-DMA accuracy; `28` billing-vs-heat confusions). Worse, real record `DMA-DHN-003 2025-11-30` (`billing_batch`) was pulled toward `heat_demand_surge` by linear features.
-- **Root cause uncovered:** Adding our closed-form physical-volume GLRT (`H_bill = [0, 1]` vs `H_heat = [1, 1]`) immediately exposed a physics bug in `generate_offline_role1_corpus`: `m_traj[-1]` was scaled *before* `i_traj = m_traj + al_traj`, accidentally raising simulated inflow 1:1 with metered billing (`vol_ratio = 1.0`)—violating water balance.
-- **How we fixed it:**
-  1. Fixed [baseline_generator.py](file:///Users/riyadfoysal/Documents/Desktop/NSU%20ECE/aquasentinel/app/baseline_generator.py#L228-L234) so billing jumps are absorbed into `al_traj[-1]` while physical `inflow_kl` stays flat.
-  2. Added **4 closed-form shrunk-covariance GLRT features** (`shrink = 0.25`, `signed_sqrt_lam`, `cos_diff`, `z_dL`, `vol_ratio`) in [role1_temporal.py](file:///Users/riyadfoysal/Documents/Desktop/NSU%20ECE/aquasentinel/app/intelligence/role1_temporal.py) (`28 -> 32` scale-invariant features; true 8-fold Leave-One-DMA-Out stacking).
-- **Proof:** Unseen-DMA accuracy jumped **`93.25% -> 97.17%`** (ECE **`0.0045`**), `billing_batch_artifact` F1 **`1.0000`**, `heat_demand_surge` F1 **`0.9539`**, `DMA-DHN-003 2025-11-30` classified accurately, and holdout negative control `DMA-UTT-011` leak probability dropped to **`0.0046` (`0.46%`)**. (`DMA-GUL-014 2025-11-30` flagged 1 day before the Dec 01 onset tag because `+57%` apparent loss and `+8.8%` MNF were already present — true early-warning ramp, `est_loss = 21.58 kL/d`).
-
-### Story 2 — Non-Monotonic Risk & Offline Sensor Contamination (`Role 2`)
-- **What went wrong:** Unconstrained models can score lower risk when pressure drops or SLA burns, and `offline`/`unmonitored` feeds can distort asset stress rankings.
-- **How we fixed it ([role2_hydraulic.py](file:///Users/riyadfoysal/Documents/Desktop/NSU%20ECE/aquasentinel/app/intelligence/role2_hydraulic.py)):**
-  - Strict `offline`/`unmonitored` masking (`NaN`/`0`) before inference + joint `[pressure_z, mnf_z, dI_z]` sensor-fault guard.
-  - Sign-constrained `_MonotoneLogReg` (`L-BFGS-B`) + monotone `HGBC` + positive-slope OOF logit calibration (`a >= 0.35`).
-- **Proof:** **`1,716 / 1,716` (`100.0%`)** strict 1D coordinate-wise monotonicity pass rate, holding **`0.8654 -> 0.8610`** ROC-AUC under `1.5x` noise shift (`0.4 pp` delta).
-
-### Story 3 — Bangla/Banglish Negation Traps & Location Memorization (`Role 3`)
-- **What went wrong:** Citizens write mixed Bangla, Banglish, and English with tricky negations (`"পানি নেই না"`, `"পাইপ ফাটা না"`, `"চাপ কম"`). Naive bag-of-words memorized neighborhood names and struggled on `no_water` (`0.7529` F1).
-- **How we fixed it ([role3_citizen_nlp.py](file:///Users/riyadfoysal/Documents/Desktop/NSU%20ECE/aquasentinel/app/intelligence/role3_citizen_nlp.py)):**
-  - Stripped DMA/landmark names from classifier inputs (retained strictly for 3-tier geocoding).
-  - Added Das–Chen clause negation scoping + **7 script-agnostic `head_bind_features`** (`±3`-token nearest-head `exp(-d)` binding with compound privative collapse `__PRIV__` and double-negation skipping) at `"struct"` weight `0.45`.
-- **Proof:** Nested OOF 5-fold CV over `124` paraphrase clusters reached **Macro-F1 `0.9004`** (`no_water` **`0.8158`**, `+6.29 pp`), Leave-One-Script-Out AUC **`0.9751` (bn) / `0.9861` (en) / `0.9882` (banglish)**, disjoint OOD slang AUC **`0.9875`**, **`10 / 10` adversarial tests**, and shuffled-label canary AUC **`0.4866`**.
-
-### Story 4 — Conformal Set Inversion Under Cross-Modal Rumors (`Fusion`)
-- **What went wrong:** Under APS Mondrian conformal calibration, mixing Scenario-B citizen rumors into the 3-modality stratum caused set sizes to paradoxically *grow* as more feeds came online (`1.947 -> 2.960`).
-- **How we fixed it ([fusion_policy.py](file:///Users/riyadfoysal/Documents/Desktop/NSU%20ECE/aquasentinel/app/intelligence/fusion_policy.py)):**
-  - Separated cross-modal conflict (`C_dir > 0.20`) into a dedicated **5th Mondrian stratum (`"conflict"`)**.
-  - Switched to **Randomized RAPS** (`lam=0.05, k_reg=1, alpha=0.09`) with deterministic SHA-256 tie-breaking (`u_det`) at runtime.
-- **Proof:** **`0.0000`** empty-set rate, strictly monotone agreeing set sizes (**`1.590 -> 1.097 -> 1.053 -> 1.017`** across strata `0 -> 3`), and automatic widening only on conflict (**`1.650`**). In Scenario B, `DMA-DHN-003` lands cleanly in `conformal_stratum_key = "conflict"` with `action_tier = "VERIFICATION_FIRST"` and `conformal_set = ['normal', 'physical_leak']`.
+> **One-liner:** *Physics constrains machine learning (mass balance + monotonicity), machine learning never hides uncertainty (conflict-split conformal sets), and decoupled roles degrade safely.*
 
 ---
 
-## 3. Anti-Overfitting Proof & Honest Caveats
+## 2. Four Bugs I Caught and Fixed
 
-- **Zero learned parameters in new domain features:** `bill_vs_heat_glrt` uses closed-form statistics on each DMA's own 28-day baseline covariance; `head_bind_features` uses bounded `[0, 1]` structural syntax flags with zero neighborhood names or phrase lists.
-- **Out-of-sample checks:** Unseen-DMA (`97.17%`, ECE `0.0045`) slightly exceeds seen-DMA Clean (`96.92%`); `1.5x` shifted holds `96.33%`; Role 3 shuffled-label canary is **`0.4866`** (~`0.50` chance); AST + runtime SQLite tests confirm `ground_truth_tag` never touches inference.
-- **Honest limitations:**
-  - `billing_batch_artifact` unseen-DMA F1 is `1.0000` because pure billing (`dI ≈ 0, dM > 0`) and pure heat surges (`dI ≈ dM > 0`) are physically disjoint in the single-event simulator; a compound day combining a real leak + billing batch simultaneously isn't a separate 6th class (though elevated MNF would surface leak risk).
-  - Degraded `stratum_0` coverage measured `0.8900` (`267/300` on `n_eval=300`) due to finite-sample variance near `1 - alpha`, while `stratum_2`/`3` sit at `0.9933`/`0.9867` due to the non-empty rank-1 guarantee.
-
----
-
-## 4. Mandatory 4-Role Ablation Proof (Scenario B+C)
-
-Removing *any* of the four roles alters final DMA dispatch rankings:
-
-| Ablated Role | DMAs Changing Rank | Max Priority Score Delta | Alters Ranking? |
-|---|---:|---:|---|
-| `role1` (Temporal / NRW / MNF) | **`3`** | **`0.3055`** | **Yes** |
-| `role2` (Hydraulic & Asset Risk) | **`6`** | **`0.1317`** | **Yes** |
-| `role3` (Multilingual Citizen NLP) | **`2`** | **`0.1344`** | **Yes** |
-| `role4` (MCDA / Critical Sites / SLA / EVPI) | **`6`** | **`0.2663`** | **Yes** |
+- **Role 1 (Mass-Balance Physics Bug):** My billing-versus-heat statistical test exposed that simulated billing spikes were raising inflow 1-to-1 with metered billing; fixing water conservation (`inflow` stays flat) lifted **Unseen-Zone accuracy (`8` brand-new zones) from `93.25%` to `97.17%`** (Expected Calibration Error **`0.0045`**).
+- **Role 2 (Non-Monotonic Risk):** Masked offline sensors before scoring and constrained model weight signs so pressure drops never decrease predicted risk (**`1,716 / 1,716` = `100%` monotonic**; Area Under ROC Curve **`0.8654` -> `0.8610`** at `1.5x` sensor noise).
+- **Role 3 (Location Leakage and Bangla Negation):** Stripped zone names, added clause-level negation and 7 word-to-head binding features (**Macro-F1 `0.9004`**, `no_water` F1 **`0.8158`**, Leave-One-Script-Out Area Under Curve **`0.9751–0.9882`**, random-label canary **`0.4866`**).
+- **Fusion (Inverted Uncertainty Sets):** Moved conflicting reports (`C_dir > 0.20`) into a separate 5th Randomized Conformal `"conflict"` group, making agreeing sets shrink monotonically (**`1.59 -> 1.10 -> 1.05 -> 1.02`**) and widen only under conflict (**`1.65`**; **`0%`** empty sets).
 
 ---
 
-## 5. Governance, Safety & Live Demo Guardrails
+## 3. Final Accuracy and Metrics (`v3.1`)
 
-- **Human-in-the-loop only:** Never accuses commercial theft, never controls field valves, and never triggers automatic supply shutoffs.
-- **Auditability & fail-safes:** Tamper-evident SHA-256 hash-chained work-order logs, evidence-locked explanations, degraded/stale feeds capped at `confidence <= 0.59` with human review, isolated replay database (preserving audit history across judge demos), and read-only fail-safe on backend disconnect.
+| Component | Key Verified Numbers |
+|---|---|
+| **24 Organizer Records** | **`23 / 24` (`95.83%`)** exact and leak-family matches · **`0`** non-ramp errors · **`24/24`** mass balance & residual gate pass · `DMA-UTT-011` false leak probability `0.0046` |
+| **Role 1 (`1,200` episodes each)** | Clean **`96.92%`** (Calibration Error `0.0070`) · `1.5x` Noise Shift **`96.33%`** (Calibration Error `0.0112`) · **Unseen Zones `97.17%`** (Calibration Error **`0.0045`**, `billing` F1 `1.000`, `heat` F1 `0.9539`) |
+| **Role 2 (`1,000` samples)** | Clean ROC-AUC **`0.8654`** (Precision-Recall `0.9033`) · `1.5x` Noise Shift **`0.8610`** (Calibration Error `0.0337`) · 1D Monotonicity **`100%` (`1,716 / 1,716`)** |
+| **Role 3 (`124` paraphrase clusters)** | Macro-F1 **`0.9004`** (`no_water` **`0.8158`**) · ROC-AUC **`0.9774`** · Held-out Script AUC **`0.9751–0.9882`** · Unseen Slang **`0.9875`** · Random Canary **`0.4866`** · Adversarial **`10 / 10`** |
+| **Conformal RAPS (`alpha = 0.09`)** | **`0%`** empty sets · Agreeing set sizes **`1.59 -> 1.10 -> 1.05 -> 1.02`** · Conflict **`1.65`** · Coverages `0.890 / 0.947 / 0.993 / 0.987 / 0.950` |
+| **4-Role Ablation (Scenario B+C)** | All **`4 / 4`** roles change integer zone ranks: Role 1 (**`3`**), Role 2 (**`6`**), Role 3 (**`2`**), Role 4 (**`6`**) rank changes |
+| **Engineering and Operations** | **`18 / 18`** automated tests passed · **`0%`** errors in load test (Read phase `165.99` requests/sec, `p95 = 380.06 ms`; Write phase `p95 = 10,737.65 ms`) · `invalid_ingest.csv` **`6 / 6`** rejected · zero `ground_truth_tag` leakage |
 
-### Rapid-Fire Judge Q&A
-- **"Why 97.17% — is it overfit?"** -> *"Unseen DMAs (`97.17%`) match seen DMAs (`96.92%`), `1.5x` noise holds `96.33%`, GLRT has zero learned parameters, and the Role 3 label-permutation canary is `0.4866`."*
-- **"Why `VERIFICATION_FIRST` on Scenario B `DMA-DHN-003`?"** -> *"Flow + pressure say `normal`, citizen burst pushes leak -> directional conflict `C_dir = 0.572 > 0.20` routes it into the `"conflict"` stratum (`['normal', 'physical_leak']`) and blocks truck dispatch until field verification."*
-- **"How do we know every subsystem actually matters?"** -> *"Our Scenario B+C 4-role ablation shifts `2` to `6` integer DMA ranks when any single role is turned off (`alters_ranking = true` for all 4)."*
+---
+
+## 4. Quick Judge Answers
+
+- **"Overfit at 97.17%?"** -> *"Unseen zones (`97.17%`) beat clean seen zones (`96.92%`), our billing-versus-heat test has zero learned weights, `1.5x` sensor noise holds `96.33%`, and Role 3's shuffled-label canary is `0.4866`."*
+- **"Why `VERIFICATION_FIRST` on Scenario B `DMA-DHN-003`?"** -> *"10 citizen reports collapsed into 6 clusters conflict with flat flow and pressure telemetry (`C_dir = 0.572 > 0.20`), placing it into the `conflict` conformal group (`['normal', 'physical_leak']`) and blocking excavation."*
+- **"Any automatic shutoffs or theft claims?"** -> *"Never — human-in-the-loop only, no valve control, and every override or transition logs to a SHA-256 hash-chained audit trail."*
+- **"What is the Fallback Ranker?"** -> *"When `model_service_down` is active, inference bypasses the trained machine learning models and falls back to deterministic water mass-balance physics in Role 1 plus `50%` work-order deadline urgency and `50%` pressure severity (offline sensors still masked) in Role 2, capping confidence at `0.59`, locking auto-dispatch, and requiring human review."*
+- **"How much synthetic data?"** -> *"The live database adds `308` labelled 28-day baseline rows (`224` flow + `84` pressure) alongside untouched starter rows (`17` flow, `3` pressure, `5` citizen reports, `4` work orders) with zero fabricated pipe properties. Offline training (zero `ground_truth_tag` access) uses `3,600` Role 1 trajectories, `2,200` Role 2 samples, `131` Role 3 utterances, and `4,000` conformal calibration episodes (`800` per stratum)."*
+- **"Do you have logs?"** -> *"Yes — 4 live trails: personal-info-redacted structured JSON runtime logs on standard output, SHA-256 hash-chained case audit logs (`/api/v1/cases/audit/verify`), ingest rejection logs (`6/6` in `invalid_ingest.csv`, `/api/v1/ingest/rejections`), and live Prometheus `/metrics`, `/health`, and `/ready` endpoints."*
+- **"What database do you use?"** -> *"SQLite in Write-Ahead Logging mode (`data/aquasentinel.db`) with `ground_truth_tag` physically excluded from the inference metrics table, plus an isolated Replay database (`*.db.replay`) so judge demos never overwrite operations audit logs and require zero external credentials."*
+- **"How is Bangla generated and understood?"** -> *"Outbound Bangla alerts use deterministic, evidence-locked templates in `explanations.py` verified by `assert_safe_language()` (zero Large Language Model hallucination, under 1 millisecond on CPU). Inbound Bangla and Banglish complaints use Unicode normalization, clause negation scoping, 7 script-agnostic head-binding features, and a CPU text ensemble (`0.9751` held-out Bangla Area Under Curve)."*
