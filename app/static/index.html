@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AquaSentinel — Municipal Water Loss &amp; NRW Command</title>
+  <meta name="description" content="AquaSentinel water-loss and leak prioritization command platform. Advisory-only decision support on synthetic Dhaka pilot data.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1.8 28.3 8.9v14.2L16 30.2 3.7 23.1V8.9z' fill='%230F2942' stroke='%230D7490' stroke-width='1.6'/%3E%3Cpath d='M16 9.2c-2.6 3.6-4.3 5.9-4.3 8.2a4.3 4.3 0 0 0 8.6 0c0-2.3-1.7-4.6-4.3-8.2z' fill='%230D7490' stroke='%23F8FAFC' stroke-width='1.4'/%3E%3C/svg%3E">
+  <script>try { if (localStorage.getItem('aqs-theme') === 'night') document.documentElement.dataset.theme = 'night'; } catch (e) { /* storage unavailable: stay in Daylight */ }</script>
+  <!-- Asset base: '' for file:// and /static/index.html, 'static/' when FastAPI serves this page at "/".
+       The other base is tried only if the first one fails, so the canonical routes load with zero 404s. -->
+  <script>
+    window.AQS_BASE = (location.protocol === 'file:' || /\/static\//.test(location.pathname) || /\.html?$/i.test(location.pathname)) ? '' : 'static/';
+    window.AQS_ALT = window.AQS_BASE ? '' : 'static/';
+    (function () {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = window.AQS_BASE + 'styles.css';
+      l.onerror = function () { l.onerror = null; l.href = window.AQS_ALT + 'styles.css'; };
+      document.head.appendChild(l);
+    })();
+  </script>
+</head>
+<body data-role="coord">
+<div class="app" id="app">
+
+  <!-- ===== Top command bar (municipal navy chrome) ===== -->
+  <header class="cmdbar">
+    <div class="brand">
+      <!-- Brand PNG (assets/logo-mark.png) replaces the crest once it is found; the crest is the built-in fallback. -->
+      <img class="logo" id="logoImg" alt="" hidden>
+      <svg class="logo" id="logoCrest" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 1.8 28.3 8.9v14.2L16 30.2 3.7 23.1V8.9z" fill="#13355A" stroke="#0D7490" stroke-width="1.4"/>
+        <path d="M16 4.3 26.1 10.1v11.8L16 27.7 5.9 21.9V10.1z" fill="none" stroke="#F8FAFC" stroke-opacity=".28" stroke-width=".7"/>
+        <path d="M6.82 22.30L5.43 23.10M5.56 18.84L4.67 19.00M5.56 15.16L4.67 15.00M6.82 11.70L5.43 10.90M9.19 8.88L8.61 8.19M12.37 7.04L12.07 6.19M16.00 6.40L16.00 4.80M19.63 7.04L19.93 6.19M22.81 8.88L23.39 8.19M25.18 11.70L26.57 10.90M26.44 15.16L27.33 15.00M26.44 18.84L27.33 19.00M25.18 22.30L26.57 23.10" stroke="#F8FAFC" stroke-width=".9" stroke-linecap="round"/>
+        <path d="M16 9.4c-2.7 3.7-4.4 6-4.4 8.3a4.4 4.4 0 0 0 8.8 0c0-2.3-1.7-4.6-4.4-8.3z" fill="rgba(13,116,144,.55)" stroke="#F8FAFC" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M16 18.4l3.4-3.1" stroke="#7DD3E8" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="16" cy="18.4" r="1.1" fill="#F8FAFC"/>
+      </svg>
+      <div>
+        <div class="brand-name" title="AquaSentinel — Water Loss &amp; Leak Prioritization Command Platform">AquaSentinel</div>
+        <div class="brand-sub">Municipal Water Loss &amp; NRW Command</div>
+      </div>
+    </div>
+    <div class="cmd-sep"></div>
+    <div class="status-wrap">
+      <button class="status-chip" id="statusChip" type="button" aria-describedby="statusTip">
+        <span class="dot" id="statusDot"></span><span id="statusLabel">Connecting…</span>
+      </button>
+      <div class="status-tip" id="statusTip" role="tooltip"></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="clock" title="sim_now_utc · simulation clock from the API"><small>sim_now_utc</small><span id="simClock">—</span></div>
+    <div class="cmd-sep"></div>
+    <button class="chrome-btn demo-btn" type="button" id="btnDemo" aria-expanded="false" aria-controls="demoDrawer" title="Scenario replay, ingest tests and resilience faults"><svg data-ico="pipeline"></svg><span class="lbl-keep">Demo &amp; Faults</span><span class="demo-badge" id="demoBadge" hidden></span></button>
+    <button class="chrome-btn" type="button" id="btnOverview" aria-label="Executive overview and architecture" title="Executive overview / architecture"><svg data-ico="overview"></svg><span class="lbl">Overview</span></button>
+    <button class="chrome-btn" type="button" id="btnTheme" aria-pressed="false" aria-label="Switch to Night Shift mode" title="Daylight / Night Shift"><svg data-ico="moon"></svg><span class="lbl" id="themeLabel">Night Shift</span></button>
+    <div class="role-switch" role="group" aria-label="Operator role view">
+      <button type="button" data-role="coord" aria-pressed="true" title="Alt+1">Control Room Coordinator</button>
+      <button type="button" data-role="field" aria-pressed="false" title="Alt+2">Field Crew Lead</button>
+      <button type="button" data-role="analyst" aria-pressed="false" title="Alt+3">NRW Analyst</button>
+    </div>
+    <div class="pipe" id="pipe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </header>
+
+  <!-- ===== Demo & Faults drawer (closed on startup; one click from the header) ===== -->
+  <div>
+    <section class="demo-drawer" id="demoDrawer" hidden aria-label="Demo scenarios, ingest tests and resilience faults">
+      <div class="dd-grid">
+        <div class="dd-group">
+          <div class="dd-h">Scenario replay <span class="dd-state" id="activeScen">baseline</span><span class="pipe-steps" id="pipeSteps" role="status" aria-live="polite" hidden></span></div>
+          <div class="dd-btns">
+            <button class="btn sm" type="button" data-scen="reset">Reset baseline</button>
+            <button class="btn sm" type="button" data-scen="a">A · Billing</button>
+            <button class="btn sm" type="button" data-scen="b">B · Report flood</button>
+            <button class="btn sm" type="button" data-scen="c">C · Stale feed</button>
+            <button class="btn sm" type="button" data-scen="bc">B+C · Tie-breaker</button>
+            <button class="btn sm" type="button" data-scen="d">D · Leak + surge</button>
+            <button class="btn sm" type="button" data-scen="e">E · Recovery</button>
+          </div>
+        </div>
+        <div class="dd-group">
+          <div class="dd-h">Ingest tests</div>
+          <div class="dd-btns">
+            <button class="btn sm" type="button" id="btnInvalid">Test invalid_ingest.csv</button>
+            <button class="btn sm" type="button" id="btnHoldout">Test holdout_injection.csv</button>
+          </div>
+        </div>
+        <div class="dd-group">
+          <div class="dd-h">Data source</div>
+          <div class="dd-btns"><button class="btn sm" type="button" id="btnSource">Use offline preview</button></div>
+        </div>
+      </div>
+      <div class="dd-h dd-faults-h">Resilience faults <span class="dd-state" id="faultCount">0 of 4 active</span></div>
+      <div class="fault-drawer" id="faultDrawer">
+      <div class="fault" data-fault-box="model_service_down">
+        <label class="switch"><input type="checkbox" data-fault="model_service_down" aria-label="Model Service Down"><span class="track"></span><span class="thumb"></span></label>
+        <div><div class="fault-title">Model Service Down → Fallback Ranker</div><div class="fault-desc">Deterministic loss + SLA fallback ranker; review required, auto-dispatch locked.</div></div>
+      </div>
+      <div class="fault" data-fault-box="role3_nlp_down">
+        <label class="switch"><input type="checkbox" data-fault="role3_nlp_down" aria-label="Role 3 NLP Down"><span class="track"></span><span class="thumb"></span></label>
+        <div><div class="fault-title">Role 3 NLP Down → Gap Banner</div><div class="fault-desc">Citizen evidence excluded and shown as a gap, never as negative evidence.</div></div>
+      </div>
+      <div class="fault" data-fault-box="db_readonly_snapshot">
+        <label class="switch"><input type="checkbox" data-fault="db_readonly_snapshot" aria-label="DB Outage read-only snapshot"><span class="track"></span><span class="thumb"></span></label>
+        <div><div class="fault-title">DB Outage → Read-Only Snapshot</div><div class="fault-desc">Queue served from the last snapshot; case writes return 503.</div></div>
+      </div>
+      <div class="fault" data-fault-box="force_low_confidence">
+        <label class="switch"><input type="checkbox" data-fault="force_low_confidence" aria-label="Force Low Confidence"><span class="track"></span><span class="thumb"></span></label>
+        <div><div class="fault-title">Force Low Confidence → 409 Guard</div><div class="fault-desc">Verification-first mode on every DMA; auto-dispatch requests rejected with 409 Conflict.</div></div>
+      </div>
+      </div>
+    </section>
+    <div class="banners" id="banners" aria-live="polite"></div>
+  </div>
+
+  <!-- ===== Main operational grid ===== -->
+  <main class="main" id="main">
+    <div class="col-left">
+
+      <section class="panel" id="queuePanel" aria-labelledby="qTitle">
+        <div class="panel-h">
+          <svg data-ico="queue"></svg>
+          <h2 id="qTitle">Priority Queue · all 8 DMAs</h2>
+          <span class="meta" id="qMeta"></span>
+          <div class="spacer"></div>
+          <div class="tier-key" aria-label="Action tier key">
+            <span><i class="sw" style="background:var(--t-dispatch)"></i>DISPATCH</span>
+            <span><i class="sw" style="background:var(--t-verify)"></i>VERIFY FIRST</span>
+            <span><i class="sw" style="background:var(--t-review)"></i>HUMAN REVIEW</span>
+            <span><i class="sw" style="background:var(--t-suppress)"></i>ARTIFACT</span>
+            <span><i class="sw" style="background:var(--t-monitor)"></i>MONITOR</span>
+            <span><i class="sw stale"></i>stale</span>
+          </div>
+        </div>
+        <div class="queue-wrap">
+          <table class="queue" id="queueTable" aria-label="Ranked DMA priority queue. Arrow keys move, Enter inspects.">
+            <colgroup>
+              <col style="width:74px"><col style="width:150px"><col class="col-fbar" style="width:128px"><col style="width:92px">
+              <col style="width:112px"><col style="width:132px"><col style="width:196px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col" title="Priority rank from the CC score; P(rank 1) from a 2,000-draw Dirichlet weight bootstrap">Rank · P(r1)</th>
+                <th scope="col">DMA</th>
+                <th scope="col" title="Additive 4-role contributions to the CC score, plus top pattern">4-Role Factors</th>
+                <th scope="col">Est. NRW Loss</th>
+                <th scope="col" class="split" title="Diagnostic confidence: shown separately, never multiplied into priority">Diag. Confidence</th>
+                <th scope="col" title="observed_at vs flags_applied_at; hatched when stale or offline">Feed Freshness</th>
+                <th scope="col">Action Tier</th>
+              </tr>
+            </thead>
+            <tbody id="queueBody"><tr><td colspan="7" class="muted" style="padding:14px 8px">Loading queue…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="map-legend">
+          <div class="fbar-legend" aria-label="Factor legend">
+            <span><i style="background:var(--f1)"></i><svg data-ico="meter" data-cls="sm"></svg>R1 flow/MNF</span>
+            <span><i style="background:var(--f2)"></i><svg data-ico="mano" data-cls="sm"></svg>R2 pressure+WO</span>
+            <span><i style="background:var(--f3)"></i><svg data-ico="pin" data-cls="sm"></svg>R3 citizen</span>
+            <span><i style="background:var(--f4)"></i><svg data-ico="van" data-cls="sm"></svg>R4 sites/dispatch</span>
+          </div>
+          <span class="spacer"></span>
+          <span class="foot-note">Priority measures impact. Confidence measures certainty.</span>
+        </div>
+      </section>
+
+      <div class="ops-row">
+        <section class="panel map-panel" aria-labelledby="mapTitle">
+          <div class="panel-h">
+            <svg data-ico="dma"></svg>
+            <h2 id="mapTitle" title="2 GeoJSON polygons (DMA-GUL-014, DMA-MDP-007) · 6 centroid zones · feeder conduits are schematic">Synthetic DMA Network</h2>
+            <span class="map-hint muted mono" aria-hidden="true">drag to pan · scroll / pinch to zoom</span>
+            <div class="map-tools">
+              <button class="btn sm ghost" type="button" id="mapZoomIn" aria-label="Zoom in">+</button>
+              <button class="btn sm ghost" type="button" id="mapZoomOut" aria-label="Zoom out">−</button>
+              <button class="btn sm ghost" type="button" id="mapZoomSel">Fit selected</button>
+              <button class="btn sm ghost" type="button" id="mapReset">Reset</button>
+            </div>
+          </div>
+          <div class="panel-b flush map-wrap">
+            <img class="map-backdrop" data-asset="map-backdrop.png" alt="" hidden>
+            <svg class="map-svg" id="mapSvg" role="group" aria-label="DMA map. Drag to pan, scroll or pinch to zoom, double-click to zoom in. Tab to a zone and press Enter to inspect; arrow keys pan, plus and minus zoom." tabindex="0" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="map-legend" id="mapLegend"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="crewTitle">
+          <div class="panel-h">
+            <svg data-ico="van"></svg>
+            <h2 id="crewTitle">MILP Crew Dispatch Board</h2>
+            <span class="meta" id="solverMeta"></span>
+          </div>
+          <div class="panel-b">
+            <div class="crew-board" id="crewBoard"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="panel card-col" id="decisionCard" aria-label="Decision card for the selected DMA"><div class="panel-b muted">Loading decision card…</div></aside>
+  </main>
+
+  <!-- ===== Bottom operational drawer ===== -->
+  <section class="drawer" id="drawer" aria-label="Operational drawer">
+    <div class="drawer-tabs" role="tablist" aria-label="Drawer tabs">
+      <button role="tab" id="tab-cases" aria-controls="panel-cases" aria-selected="true" type="button"><svg data-ico="seal"></svg>Case Workflow &amp; Audit</button>
+      <button role="tab" id="tab-ingest" aria-controls="panel-ingest" aria-selected="false" type="button" tabindex="-1"><svg data-ico="ingest"></svg>Ingest Hygiene &amp; Ambiguous Locations</button>
+      <button role="tab" id="tab-obs" aria-controls="panel-obs" aria-selected="false" type="button" tabindex="-1"><svg data-ico="obs"></svg>Governance &amp; Validation</button>
+      <span class="foot-note toggle hide-narrow" style="margin-right:10px">Synthetic Dhaka pilot data · zone codes are synthetic IDs (DMA-GUL-014 = Mohammadpur Beribadh, not Gulshan) · advisory only</span>
+      <button class="btn sm ghost toggle" style="margin-left:0" type="button" id="drawerToggle" aria-expanded="false" aria-controls="drawerBody">Expand ▴</button>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <div class="tabpanel" role="tabpanel" id="panel-cases" aria-labelledby="tab-cases"></div>
+      <div class="tabpanel" role="tabpanel" id="panel-ingest" aria-labelledby="tab-ingest" hidden></div>
+      <div class="tabpanel" role="tabpanel" id="panel-obs" aria-labelledby="tab-obs" hidden></div>
+    </div>
+  </section>
+</div>
+
+<div id="modalRoot"></div>
+<div id="popoverRoot"></div>
+<div class="tooltip" id="tooltip" hidden></div>
+<div class="toasts" id="toasts" aria-live="assertive"></div>
+
+<noscript><p style="padding:20px">AquaSentinel requires JavaScript.</p></noscript>
+<script>
+  (function () {
+    function load(base, retry) {
+      var s = document.createElement('script');
+      s.src = base + 'app.js';
+      if (retry) s.onerror = function () { load(window.AQS_ALT, false); };
+      document.body.appendChild(s);
+    }
+    load(window.AQS_BASE, true);
+  })();
+</script>
+</body>
+</html>

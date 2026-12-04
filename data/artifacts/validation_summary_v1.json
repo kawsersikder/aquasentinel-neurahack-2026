@@ -1,0 +1,641 @@
+{
+  "external_real_rows": {
+    "strict_exact_correct": 23,
+    "family_correct": 23,
+    "total": 24,
+    "strict_accuracy": 0.9583,
+    "non_ramp_failures": 0,
+    "mass_balance_conserved": "24/24",
+    "g5_residual_passes": "24/24",
+    "early_ramp_note": "DMA-GUL-014 2025-11-30 (+57% apparent loss, +8.8% MNF) flagged 1 day prior to 2025-12-01 tag",
+    "rows": [
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-GUL-014",
+        "ts": "2025-11-28T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0001,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-GUL-014",
+        "ts": "2025-11-29T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0005,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-GUL-014",
+        "ts": "2025-11-30T00:00:00Z",
+        "expected": "normal",
+        "predicted": "physical_leak",
+        "p_leak_family": 0.6623,
+        "est_loss_kl_day": 21.58,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": 1.46,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": false
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-GUL-014",
+        "ts": "2025-12-01T00:00:00Z",
+        "expected": "physical_leak",
+        "predicted": "physical_leak",
+        "p_leak_family": 0.999,
+        "est_loss_kl_day": 40.58,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": 1.78,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-DHN-003",
+        "ts": "2025-11-28T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0002,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-DHN-003",
+        "ts": "2025-11-29T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0002,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-DHN-003",
+        "ts": "2025-11-30T00:00:00Z",
+        "expected": "billing_batch_artifact",
+        "predicted": "billing_batch_artifact",
+        "p_leak_family": 0.0002,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-DHN-003",
+        "ts": "2025-12-01T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0001,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-MDP-007",
+        "ts": "2025-11-28T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-MDP-007",
+        "ts": "2025-11-29T00:00:00Z",
+        "expected": "heat_demand_surge",
+        "predicted": "heat_demand_surge",
+        "p_leak_family": 0.0002,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 30.14,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-MDP-007",
+        "ts": "2025-11-30T00:00:00Z",
+        "expected": "physical_leak",
+        "predicted": "physical_leak",
+        "p_leak_family": 0.9982,
+        "est_loss_kl_day": 146.16,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": 1.29,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-MDP-007",
+        "ts": "2025-12-01T00:00:00Z",
+        "expected": "leak_plus_surge",
+        "predicted": "leak_plus_surge",
+        "p_leak_family": 0.999,
+        "est_loss_kl_day": 150.66,
+        "est_surge_kl_day": 38.11,
+        "est_ndf": 1.35,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-JTR-002",
+        "ts": "2025-12-01T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0001,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-UTT-011",
+        "ts": "2025-12-01T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0001,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-BRD-005",
+        "ts": "2025-12-01T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0002,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-MOT-012",
+        "ts": "2025-12-01T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0001,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/dma_metrics.csv",
+        "dma_id": "DMA-MDP-019",
+        "ts": "2025-12-01T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0001,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "scenario_a/dma_metrics_overlay.csv",
+        "dma_id": "DMA-JTR-002",
+        "ts": "2025-12-02T00:00:00Z",
+        "expected": "billing_batch_artifact",
+        "predicted": "billing_batch_artifact",
+        "p_leak_family": 0.0001,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "scenario_b/dma_metrics_overlay.csv",
+        "dma_id": "DMA-DHN-003",
+        "ts": "2025-12-01T18:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0001,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "scenario_d/dma_metrics_overlay.csv",
+        "dma_id": "DMA-MDP-007",
+        "ts": "2025-12-02T00:00:00Z",
+        "expected": "leak_plus_surge",
+        "predicted": "leak_plus_surge",
+        "p_leak_family": 0.9998,
+        "est_loss_kl_day": 153.66,
+        "est_surge_kl_day": 45.11,
+        "est_ndf": 1.43,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "scenario_d/dma_metrics_overlay.csv",
+        "dma_id": "DMA-MDP-007",
+        "ts": "2025-12-03T00:00:00Z",
+        "expected": "leak_plus_surge",
+        "predicted": "leak_plus_surge",
+        "p_leak_family": 1.0,
+        "est_loss_kl_day": 157.66,
+        "est_surge_kl_day": 81.11,
+        "est_ndf": 1.43,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "scenario_e/dma_metrics_normalize.csv",
+        "dma_id": "DMA-GUL-014",
+        "ts": "2025-12-02T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0013,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/holdout_injection.csv",
+        "dma_id": "DMA-BRD-005",
+        "ts": "2025-12-02T00:00:00Z",
+        "expected": "physical_leak",
+        "predicted": "physical_leak",
+        "p_leak_family": 0.8161,
+        "est_loss_kl_day": 103.05,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": 1.33,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      },
+      {
+        "source": "samples/holdout_injection.csv",
+        "dma_id": "DMA-UTT-011",
+        "ts": "2025-12-02T00:00:00Z",
+        "expected": "normal",
+        "predicted": "normal",
+        "p_leak_family": 0.0046,
+        "est_loss_kl_day": 0.0,
+        "est_surge_kl_day": 0.0,
+        "est_ndf": null,
+        "g5_residual": true,
+        "mass_conserved": true,
+        "correct": true
+      }
+    ]
+  },
+  "role1_clean_holdout": {
+    "n_episodes": 1200,
+    "noise_scale": 1.0,
+    "accuracy": 0.9692,
+    "macro_f1": 0.9691,
+    "ece": 0.007,
+    "brier": 0.0424,
+    "log_loss": 0.0752,
+    "persistence_canary_macro_f1": 0.2006,
+    "per_class_f1": {
+      "normal": 0.9667,
+      "physical_leak": 0.9654,
+      "billing_batch_artifact": 1.0,
+      "heat_demand_surge": 0.963,
+      "leak_plus_surge": 0.9503
+    },
+    "abrupt_leak_recall": 1.0,
+    "incipient_leak_recall": 0.9794,
+    "steady_leak_recall": 1.0,
+    "confusion_matrix": [
+      [
+        305,
+        2,
+        0,
+        5,
+        0
+      ],
+      [
+        2,
+        279,
+        0,
+        0,
+        8
+      ],
+      [
+        0,
+        0,
+        205,
+        0,
+        0
+      ],
+      [
+        12,
+        0,
+        0,
+        221,
+        0
+      ],
+      [
+        0,
+        8,
+        0,
+        0,
+        153
+      ]
+    ]
+  },
+  "role1_shifted_holdout_1_5x": {
+    "n_episodes": 1200,
+    "noise_scale": 1.5,
+    "accuracy": 0.9633,
+    "macro_f1": 0.9642,
+    "ece": 0.0112,
+    "brier": 0.0567,
+    "log_loss": 0.1033,
+    "persistence_canary_macro_f1": 0.1923,
+    "per_class_f1": {
+      "normal": 0.9547,
+      "physical_leak": 0.9656,
+      "billing_batch_artifact": 0.9975,
+      "heat_demand_surge": 0.9467,
+      "leak_plus_surge": 0.9565
+    },
+    "abrupt_leak_recall": 1.0,
+    "incipient_leak_recall": 0.9835,
+    "steady_leak_recall": 1.0,
+    "confusion_matrix": [
+      [
+        295,
+        4,
+        0,
+        14,
+        0
+      ],
+      [
+        2,
+        295,
+        0,
+        0,
+        8
+      ],
+      [
+        0,
+        0,
+        199,
+        1,
+        0
+      ],
+      [
+        8,
+        1,
+        0,
+        213,
+        0
+      ],
+      [
+        0,
+        6,
+        0,
+        0,
+        154
+      ]
+    ]
+  },
+  "role1_unseen_dma_holdout": {
+    "n_episodes": 1200,
+    "noise_scale": 1.25,
+    "accuracy": 0.9717,
+    "macro_f1": 0.9713,
+    "ece": 0.0045,
+    "brier": 0.0432,
+    "log_loss": 0.0791,
+    "persistence_canary_macro_f1": 0.1875,
+    "per_class_f1": {
+      "normal": 0.971,
+      "physical_leak": 0.9725,
+      "billing_batch_artifact": 1.0,
+      "heat_demand_surge": 0.9539,
+      "leak_plus_surge": 0.959
+    },
+    "abrupt_leak_recall": 1.0,
+    "incipient_leak_recall": 0.9906,
+    "steady_leak_recall": 1.0,
+    "confusion_matrix": [
+      [
+        301,
+        0,
+        0,
+        5,
+        0
+      ],
+      [
+        1,
+        301,
+        0,
+        0,
+        8
+      ],
+      [
+        0,
+        0,
+        205,
+        0,
+        0
+      ],
+      [
+        12,
+        3,
+        0,
+        207,
+        0
+      ],
+      [
+        0,
+        5,
+        0,
+        0,
+        152
+      ]
+    ]
+  },
+  "role2_validation": {
+    "n_eval": 1000,
+    "roc_auc": 0.8654,
+    "pr_auc": 0.9033,
+    "brier": 0.1486,
+    "ece": 0.0323,
+    "shifted_1_5x_roc_auc": 0.861,
+    "shifted_1_5x_pr_auc": 0.9095,
+    "shifted_1_5x_ece": 0.0337,
+    "monotonicity_1d_pass_rate": 1.0,
+    "monotonicity_pass_rate": 1.0,
+    "monotonicity_checks": 1716
+  },
+  "role3_nlp_5fold_cv": {
+    "n_utterances": 131,
+    "paraphrase_clusters": 124,
+    "threshold_mode": "nested_inner_oof_per_label",
+    "micro_f1": 0.8945,
+    "macro_f1": 0.9004,
+    "macro_roc_auc": 0.9774,
+    "brier": 0.0434,
+    "per_label_f1": {
+      "no_water": 0.8158,
+      "low_pressure": 0.9552,
+      "visible_leak": 0.8696,
+      "waterlogging_drainage": 0.9524,
+      "restored_or_non_issue": 0.9091
+    },
+    "leave_one_script_out_macro_auc": {
+      "bn": 0.9751,
+      "en": 0.9861,
+      "banglish": 0.9882
+    },
+    "unseen_ood_slang_holdout": {
+      "n_utterances": 10,
+      "micro_f1": 0.8889,
+      "macro_f1": 0.8667,
+      "macro_roc_auc": 0.9875
+    },
+    "shuffled_label_canary_auc": 0.4866,
+    "adversarial_passed": 10,
+    "adversarial_total": 10
+  },
+  "conformal_calibration": {
+    "method": "RAPS_Mondrian_ConflictSplit_OOF",
+    "alpha": 0.09,
+    "conflict_tau": 0.2,
+    "raps_lam": 0.05,
+    "raps_k_reg": 1,
+    "q_hat_by_stratum": {
+      "0": 0.5364,
+      "1": 0.6378,
+      "2": 0.7193,
+      "3": 0.7501,
+      "conflict": 0.7211
+    },
+    "n_cal_by_stratum": {
+      "0": 800,
+      "1": 800,
+      "2": 800,
+      "3": 800,
+      "conflict": 800
+    },
+    "oof_flow_pool_size": 3600,
+    "seed": 202604,
+    "per_stratum": {
+      "stratum_0": {
+        "q_hat": 0.5364,
+        "coverage": 0.89,
+        "avg_set_size": 1.59
+      },
+      "stratum_1": {
+        "q_hat": 0.6378,
+        "coverage": 0.9467,
+        "avg_set_size": 1.097
+      },
+      "stratum_2": {
+        "q_hat": 0.7193,
+        "coverage": 0.9933,
+        "avg_set_size": 1.053
+      },
+      "stratum_3": {
+        "q_hat": 0.7501,
+        "coverage": 0.9867,
+        "avg_set_size": 1.017
+      },
+      "stratum_conflict": {
+        "q_hat": 0.7211,
+        "coverage": 0.95,
+        "avg_set_size": 1.65
+      }
+    },
+    "max_stratum_coverage_gap": 0.1033,
+    "empty_set_rate": 0.0,
+    "agreeing_set_size_monotone": true,
+    "conflict_widens_set": true
+  },
+  "role_ablation_bc": {
+    "role1": {
+      "dmas_with_rank_change": 3,
+      "max_score_delta": 0.3055,
+      "alters_ranking": true
+    },
+    "role2": {
+      "dmas_with_rank_change": 6,
+      "max_score_delta": 0.1317,
+      "alters_ranking": true
+    },
+    "role3": {
+      "dmas_with_rank_change": 2,
+      "max_score_delta": 0.1344,
+      "alters_ranking": true
+    },
+    "role4": {
+      "dmas_with_rank_change": 6,
+      "max_score_delta": 0.2663,
+      "alters_ranking": true
+    }
+  },
+  "ground_truth_tag_absent_from_inference_table": true
+}

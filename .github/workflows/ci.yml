@@ -1,0 +1,30 @@
+name: AquaSentinel CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  verify-cpu:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aquasentinel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install CPU dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Run full pytest compliance suite
+        run: pytest -v tests/
+      - name: Run multi-role offline validation harness
+        run: python scripts/eval_validation.py
+      - name: Run CLI end-to-end smoke check (Baseline + B+C + invalid_ingest + audit verify)
+        run: |
+          python -m app.cli load-baseline
+          python -m app.cli replay --scenario b+c
+          python -m app.cli test-invalid
+          python -m app.cli verify-audit

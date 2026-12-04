@@ -1,0 +1,38 @@
+services:
+  aquasentinel-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aquasentinel-api
+    ports:
+      - "8000:8000"
+    environment:
+      AQUASENTINEL_ENV: production
+      AQUASENTINEL_DATA_PACK_DIR: /app/data/Data_Pack
+      AQUASENTINEL_DB_PATH: /app/data/runtime/aquasentinel.db
+      AQUASENTINEL_ARTIFACT_DIR: /app/data/runtime/artifacts
+      AQUASENTINEL_PII_HMAC_KEY: ${AQUASENTINEL_PII_HMAC_KEY:-}
+    volumes:
+      - aquasentinel_runtime:/app/data/runtime
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: aquasentinel-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      aquasentinel-api:
+        condition: service_healthy
+    profiles: ["observability"]
+
+volumes:
+  aquasentinel_runtime:

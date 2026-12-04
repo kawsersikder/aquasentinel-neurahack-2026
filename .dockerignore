@@ -1,0 +1,12 @@
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.db-wal
+*.db-shm
+data/artifacts/*
+!data/artifacts/validation_summary_v1.json
+.git/
+.DS_Store
